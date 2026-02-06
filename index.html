@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Навчальний майданчик — 100 завдань</title>
+  <style>
+    :root{--bg:#f7f9fb;--card:#fff;--accent:#2a6f97;--muted:#666}
+    body{font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);margin:0;padding:20px;color:#111}
+    .wrap{max-width:980px;margin:0 auto}
+    header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    header h1{margin:0;color:var(--accent);font-size:1.4rem}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:20px;margin-top:18px}
+    .card{background:var(--card);padding:16px;border-radius:8px;box-shadow:0 1px 4px rgba(20,30,40,0.06)}
+    .task{border-left:4px solid #eee;padding:12px;margin-bottom:12px}
+    .task h3{margin:0 0 6px 0;font-size:1rem}
+    .task p{margin:0;color:var(--muted);font-size:0.95rem}
+    .btn{display:inline-block;padding:8px 12px;border-radius:6px;background:var(--accent);color:#fff;text-decoration:none;cursor:pointer;border:none}
+    .btn.ghost{background:#eef6fb;color:var(--accent);border:1px solid #d7eef9}
+    .small{font-size:0.9rem;color:var(--muted)}
+    pre{background:#0b1220;color:#dff3ff;padding:12px;border-radius:6px;overflow:auto;font-size:0.9rem}
+    label{display:block;margin-top:8px;font-weight:600}
+    input[type="text"], textarea, select{width:100%;padding:8px;margin-top:6px;border-radius:6px;border:1px solid #dcdcdc}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    footer{margin-top:18px;color:var(--muted);font-size:0.9rem;text-align:center}
+    .done{background:#e6f7ed;border-left-color:#2e9b5f}
+    .status{font-weight:700;color:#2e9b5f}
+    .code-actions{display:flex;gap:8px;margin-top:8px}
+    .copy-ok{color:#2e9b5f;margin-left:8px;font-weight:600}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Навчальний майданчик — 100 завдань</h1>
+      <div class="small">Редагуй у Notepad++ та вбудовуй Scratch проєкти</div>
+    </header>
+
+    <div class="grid">
+      <!-- Ліва колонка -->
+      <div>
+        <div class="card">
+          <h2>Інструкції для Notepad++</h2>
+          <ol class="small">
+            <li>Відкрий Notepad++ → File → New або File → Open.</li>
+            <li>Скопіюй шаблони знизу і збережи як <strong>index.html</strong>, <strong>style.css</strong>, <strong>script.js</strong>.</li>
+            <li>Відкрий <strong>index.html</strong> у браузері подвійним кліком.</li>
+          </ol>
+          <div class="code-actions">
+            <button class="btn" onclick="copyText('tpl-html')">Копіювати index.html</button>
+            <button class="btn ghost" onclick="copyText('tpl-css')">Копіювати style.css</button>
+            <button class="btn ghost" onclick="copyText('tpl-js')">Копіювати script.js</button>
+            <span id="copyStatus" class="copy-ok" style="display:none">Скопійовано</span>
+          </div>
+
+          <h3 style="margin-top:12px">Шаблони файлів</h3>
+
+          <label>index.html</label>
+          <pre id="tpl-html">&lt;!doctype html&gt;
+&lt;html lang="uk"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+  &lt;title&gt;Мій сайт&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Про мене&lt;/h1&gt;
+  &lt;p id="about"&gt;Тут напиши кілька речень про себе.&lt;/p&gt;
+  &lt;button id="changeBtn"&gt;Змінити текст&lt;/button&gt;
+  &lt;script src="script.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+
+          <label>style.css</label>
+          <pre id="tpl-css">body { font-family: Arial, sans-serif; background: #f0f0f0; color: #222; padding: 20px; }
+h1 { color: #2a6f97; }
+button { padding: 8px 12px; cursor: pointer; }</pre>
+
+          <label>script.js</label>
+          <pre id="tpl-js">document.getElementById('changeBtn').addEventListener('click', function() {
+  document.getElementById('about').textContent = 'Привіт! Я навчаюсь створювати сайти.';
+});</pre>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h2>Завдання</h2>
+          <div id="tasksList"></div>
+          <div style="margin-top:10px" class="small">Познач завдання як виконане — прогрес збережеться у браузері.</div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h2>Scratch</h2>
+          <div class="small">Опублікуй проєкт на scratch.mit.edu, скопіюй ID і встав нижче.</div>
+          <label>Project ID</label>
+          <input id="scratchId" type="text" placeholder="Наприклад 123456789" />
+          <div class="controls">
+            <button class="btn" onclick="embedScratch()">Вставити проєкт</button>
+            <button class="btn ghost" onclick="removeScratch()">Прибрати</button>
+          </div>
+          <div id="scratchWrap" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <!-- Права колонка -->
+      <aside>
+        <div class="card">
+          <h2>Панель користувача</h2>
+          <div class="small">Ім'я</div>
+          <input id="userName" type="text" placeholder="Введи своє ім'я" />
+          <div style="margin-top:8px" class="controls">
+            <button class="btn" onclick="saveName()">Зберегти</button>
+            <button class="btn ghost" onclick="resetProgress()">Скинути прогрес</button>
+          </div>
+          <div style="margin-top:12px">
+            <div class="small">Статус</div>
+            <div id="userStatus" style="margin-top:6px">Немає збережених даних</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h2>Поради</h2>
+          <ul class="small">
+            <li>В Notepad++ збережи файли з правильним розширенням.</li>
+            <li>Оновлюй сторінку в браузері після збереження файлів.</li>
+            <li>Scratch проєкт має бути опублікований, щоб вбудувати його.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="small">Цей файл працює локально без сервера. Прогрес зберігається у браузері.</footer>
+  </div>
+
+  <script>
+    // 100 завдань
+    const tasks = [
+      { id: 't1', title: 'Завдання 1 Створити сторінку Про мене', desc: 'Додай h1 та абзац про себе.' },
+      { id: 't2', title: 'Завдання 2 Додати стилі', desc: 'Підключи style.css і зміни фон.' },
+      { id: 't3', title: 'Завдання 3 Інтерактивна кнопка', desc: 'Додай кнопку, яка змінює текст.' },
+      { id: 't4', title: 'Завдання 4 Scratch інтеграція', desc: 'Опублікуй Scratch і встав ID.' },
+      { id: 't5', title: 'Завдання 5 Список', desc: 'Створи ненумерований список з 3 пунктів.' },
+      { id: 't6', title: 'Завдання 6 Посилання', desc: 'Додай посилання на улюблений сайт.' },
+      { id: 't7', title: 'Завдання 7 Зображення', desc: 'Встав локальне зображення у папці.' },
+      { id: 't8', title: 'Завдання 8 Таблиця', desc: 'Створи таблицю 3x3 з заголовком.' },
+      { id: 't9', title: 'Завдання 9 Форма', desc: 'Додай просту форму з полем імʼя.' },
+      { id: 't10', title: 'Завдання 10 Валідація', desc: 'Додай просту перевірку поля імʼя в JS.' },
+      { id: 't11', title: 'Завдання 11 Колір кнопки', desc: 'Зміни колір кнопки через CSS.' },
+      { id: 't12', title: 'Завдання 12 Шрифти', desc: 'Підключи Google Font і застосуй.' },
+      { id: 't13', title: 'Завдання 13 Flexbox', desc: 'Вирівняй блоки за допомогою flex.' },
+      { id: 't14', title: 'Завдання 14 Grid', desc: 'Створи просту сітку з CSS Grid.' },
+      { id: 't15', title: 'Завдання 15 Анімація', desc: 'Додай просту CSS анімацію.' },
+      { id: 't16', title: 'Завдання 16 Псевдокласи', desc: 'Використай :hover для кнопки.' },
+      { id: 't17', title: 'Завдання 17 Іконки', desc: 'Додай іконку через SVG або font.' },
+      { id: 't18', title: 'Завдання 18 Медіа', desc: 'Встав відео або аудіо елемент.' },
+      { id: 't19', title: 'Завдання 19 Респонсив', desc: 'Додай медіа-запит для мобільних.' },
+      { id: 't20', title: 'Завдання 20 Фонове зображення', desc: 'Додай фон через CSS background.' },
+      { id: 't21', title: 'Завдання 21 Навігація', desc: 'Створи просте меню навігації.' },
+      { id: 't22', title: 'Завдання 22 Секції', desc: 'Розбий сторінку на секції з id.' },
+      { id: 't23', title: 'Завдання 23 Якорі', desc: 'Додай посилання-якір до секції.' },
+      { id: 't24', title: 'Завдання 24 Картки', desc: 'Створи 3 картки з тінню.' },
+      { id: 't25', title: 'Завдання 25 Псевдоелементи', desc: 'Використай ::before або ::after.' },
+      { id: 't26', title: 'Завдання 26 Позиціонування', desc: 'Використай position: relative/absolute.' },
+      { id: 't27', title: 'Завдання 27 Форма з select', desc: 'Додай select з 4 опціями.' },
+      { id: 't28', title: 'Завдання 28 Placeholder', desc: 'Додай placeholder у поле вводу.' },
+      { id: 't29', title: 'Завдання 29 Кнопка reset', desc: 'Додай кнопку, що очищує форму.' },
+      { id: 't30', title: 'Завдання 30 LocalStorage', desc: 'Збережи імʼя користувача в localStorage.' },
+      { id: 't31', title: 'Завдання 31 Подія submit', desc: 'Оброби подію submit форми в JS.' },
+      { id: 't32', title: 'Завдання 32 Динамічний список', desc: 'Додай елемент у список через JS.' },
+      { id: 't33', title: 'Завдання 33 Видалення елементів', desc: 'Додай можливість видаляти елементи.' },
+      { id: 't34', title: 'Завдання 34 Фільтр', desc: 'Реалізуй фільтр списку за текстом.' },
+      { id: 't35', title: 'Завдання 35 Сортування', desc: 'Сортуй масив рядків в JS.' },
+      { id: 't36', title: 'Завдання 36 Таймер', desc: 'Додай простий таймер з setInterval.' },
+      { id: 't37', title: 'Завдання 37 Лічильник', desc: 'Створи лічильник + і -.' },
+      { id: 't38', title: 'Завдання 38 Модальне вікно', desc: 'Реалізуй просте модальне вікно.' },
+      { id: 't39', title: 'Завдання 39 Пагінація', desc: 'Розбий список на сторінки.' },
+      { id: 't40', title: 'Завдання 40 Кешування', desc: 'Збережи список у localStorage.' },
+      { id: 't41', title: 'Завдання 41 SVG графіка', desc: 'Намалюй просту SVG фігуру.' },
+      { id: 't42', title: 'Завдання 42 Canvas', desc: 'Намалюй коло на canvas.' },
+      { id: 't43', title: 'Завдання 43 Drag and Drop', desc: 'Реалізуй перетягування елементів.' },
+      { id: 't44', title: 'Завдання 44 Темна тема', desc: 'Додай перемикач теми (dark/light).' },
+      { id: 't45', title: 'Завдання 45 Адаптивне меню', desc: 'Зроби меню для мобільних.' },
+      { id: 't46', title: 'Завдання 46 Плавна прокрутка', desc: 'Додай smooth scroll для якорів.' },
+      { id: 't47', title: 'Завдання 47 Валідація email', desc: 'Перевір формат email у JS.' },
+      { id: 't48', title: 'Завдання 48 Показ/приховати пароль', desc: 'Додай кнопку показу пароля.' },
+      { id: 't49', title: 'Завдання 49 Прелоадер', desc: 'Додай простий preloader при завантаженні.' },
+      { id: 't50', title: 'Завдання 50 Галерея', desc: 'Створи галерею з превʼю і збільшенням.' },
+      { id: 't51', title: 'Завдання 51 Слайдер', desc: 'Реалізуй простий слайдер з кнопками.' },
+      { id: 't52', title: 'Завдання 52 Пошук', desc: 'Додай поле пошуку по картках.' },
+      { id: 't53', title: 'Завдання 53 Підказки', desc: 'Додай tooltip при наведенні.' },
+      { id: 't54', title: 'Завдання 54 Кастомні чекбокси', desc: 'Стилізуй чекбокси через CSS.' },
+      { id: 't55', title: 'Завдання 55 Прогрес бар', desc: 'Додай прогрес бар, що змінюється JS.' },
+      { id: 't56', title: 'Завдання 56 Вкладені меню', desc: 'Створи меню з підменю.' },
+      { id: 't57', title: 'Завдання 57 Паралакс', desc: 'Додай простий паралакс ефект.' },
+      { id: 't58', title: 'Завдання 58 Форматування дат', desc: 'Виведи поточну дату у форматі DD.MM.YYYY.' },
+      { id: 't59', title: 'Завдання 59 Конвертер', desc: 'Створи конвертер валют (фіксований курс).' },
+      { id: 't60', title: 'Завдання 60 Віджет погоди', desc: 'Показати статичні дані погоди на сторінці.' },
+      { id: 't61', title: 'Завдання 61 Кнопка назад', desc: 'Додай кнопку, що повертає на попередню сторінку.' },
+      { id: 't62', title: 'Завдання 62 Плавне зникнення', desc: 'Додай fade-out ефект для елементів.' },
+      { id: 't63', title: 'Завдання 63 Копіювання в буфер', desc: 'Реалізуй копіювання тексту в clipboard.' },
+      { id: 't64', title: 'Завдання 64 Показати координати', desc: 'Показуй координати миші на сторінці.' },
+      { id: 't65', title: 'Завдання 65 Віджет часу', desc: 'Показуй годинник з оновленням щосекунди.' },
+      { id: 't66', title: 'Завдання 66 Плавний скролл до верху', desc: 'Додай кнопку "вгору" з плавним скролом.' },
+      { id: 't67', title: 'Завдання 67 Рейтинг', desc: 'Реалізуй простий рейтинг з зірками.' },
+      { id: 't68', title: 'Завдання 68 Кеш зображень', desc: 'Попередньо завантаж зображення в JS.' },
+      { id: 't69', title: 'Завдання 69 Відкладене завантаження', desc: 'Ліниве завантаження зображень.' },
+      { id: 't70', title: 'Завдання 70 Сторінка 404', desc: 'Створи кастомну сторінку 404.' },
+      { id: 't71', title: 'Завдання 71 Breadcrumbs', desc: 'Додай навігаційні крихти.' },
+      { id: 't72', title: 'Завдання 72 Часова зона', desc: 'Показати час у різних часових зонах.' },
+      { id: 't73', title: 'Завдання 73 Секретний код', desc: 'Реалізуй прихований елемент по коду.' },
+      { id: 't74', title: 'Завдання 74 Генератор паролів', desc: 'Створи простий генератор паролів.' },
+      { id: 't75', title: 'Завдання 75 Підрахунок символів', desc: 'Показуй кількість символів у textarea.' },
+      { id: 't76', title: 'Завдання 76 Drag reorder', desc: 'Дозволь змінювати порядок елементів.' },
+      { id: 't77', title: 'Завдання 77 CSV експорт', desc: 'Експортуй масив у CSV рядок.' },
+      { id: 't78', title: 'Завдання 78 JSON збереження', desc: 'Збережи обʼєкт у localStorage як JSON.' },
+      { id: 't79', title: 'Завдання 79 Парсинг URL', desc: 'Отримай параметри з URL.' },
+      { id: 't80', title: 'Завдання 80 Показати userAgent', desc: 'Виведи userAgent браузера.' },
+      { id: 't81', title: 'Завдання 81 CSS змінні', desc: 'Використай CSS custom properties.' },
+      { id: 't82', title: 'Завдання 82 Прелоадер шрифту', desc: 'Показати текст після завантаження шрифту.' },
+      { id: 't83', title: 'Завдання 83 Плавна зміна кольору', desc: 'Додай transition для кольору фону.' },
+      { id: 't84', title: 'Завдання 84 Віджет опитування', desc: 'Створи просте опитування з підрахунком.' },
+      { id: 't85', title: 'Завдання 85 Показати координати геолокації', desc: 'Використай Geolocation API (якщо доступно).' },
+      { id: 't86', title: 'Завдання 86 Відтворення звуку', desc: 'Програй короткий звук при кліку.' },
+      { id: 't87', title: 'Завдання 87 CSS clip-path', desc: 'Обріж елемент за допомогою clip-path.' },
+      { id: 't88', title: 'Завдання 88 Плавний hover', desc: 'Додай анімацію при hover на картці.' },
+      { id: 't89', title: 'Завдання 89 Sticky header', desc: 'Зроби header липким при скролі.' },
+      { id: 't90', title: 'Завдання 90 Відображення помилок', desc: 'Показуй повідомлення про помилку форми.' },
+      { id: 't91', title: 'Завдання 91 Тематичні кольори', desc: 'Додай перемикач кольорових схем.' },
+      { id: 't92', title: 'Завдання 92 Анімація SVG', desc: 'Анімуй SVG атрибути через CSS.' },
+      { id: 't93', title: 'Завдання 93 Показати cookie', desc: 'Запиши і прочитай cookie (простий приклад).' },
+      { id: 't94', title: 'Завдання 94 Проста гра', desc: 'Створи гру "вгадай число" в JS.' },
+      { id: 't95', title: 'Завдання 95 Віджет таймера зворотного відліку', desc: 'Зроби countdown до дати.' },
+      { id: 't96', title: 'Завдання 96 Плавний перехід між сторінками', desc: 'Додай ефект при навігації між секціями.' },
+      { id: 't97', title: 'Завдання 97 Перевірка доступності', desc: 'Додай aria-атрибути до форми.' },
+      { id: 't98', title: 'Завдання 98 Коментарі', desc: 'Реалізуй просту систему коментарів локально.' },
+      { id: 't99', title: 'Завдання 99 Експорт HTML', desc: 'Згенеруй HTML рядок і покажи його для копіювання.' },
+      { id: 't100', title: 'Завдання 100 Портфоліо', desc: 'Збери виконані роботи в просте портфоліо.' }
+    ];
+
+    // Ініціалізація
+    function renderTasks() {
+      const wrap = document.getElementById('tasksList');
+      wrap.innerHTML = '';
+      const done = loadDone();
+      tasks.forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'task' + (done.includes(t.id) ? ' done' : '');
+        div.innerHTML = '<h3>' + t.title + '</h3><p>' + t.desc + '</p>';
+        const btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.textContent = done.includes(t.id) ? 'Позначити як невиконане' : 'Позначити як виконане';
+        btn.onclick = () => toggleDone(t.id);
+        div.appendChild(btn);
+        wrap.appendChild(div);
+      });
+    }
+
+    function loadDone() {
+      try {
+        return JSON.parse(localStorage.getItem('tasksDone') || '[]');
+      } catch(e) { return []; }
+    }
+
+    function toggleDone(id) {
+      const arr = loadDone();
+      const idx = arr.indexOf(id);
+      if (idx === -1) arr.push(id); else arr.splice(idx,1);
+      localStorage.setItem('tasksDone', JSON.stringify(arr));
+      renderTasks();
+      updateStatus();
+    }
+
+    // User name
+    function saveName() {
+      const name = document.getElementById('userName').value.trim();
+      if (name) {
+        localStorage.setItem('userName', name);
+        updateStatus();
+        alert('Імʼя збережено');
+      } else {
+        alert('Введи імʼя');
+      }
+    }
+
+    function updateStatus() {
+      const name = localStorage.getItem('userName') || 'Гість';
+      const done = loadDone().length;
+      document.getElementById('userStatus').innerHTML = '<span class="small">Користувач</span><div><strong>' + name + '</strong></div><div class="small">Виконано завдань: <span class="status">' + done + '</span> / ' + tasks.length + '</div>';
+    }
+
+    function resetProgress() {
+      if (!confirm('Скинути прогрес?')) return;
+      localStorage.removeItem('tasksDone');
+      localStorage.removeItem('userName');
+      localStorage.removeItem('scratchId');
+      renderTasks();
+      updateStatus();
+      removeScratch();
+    }
+
+    // Scratch embed
+    function embedScratch() {
+      const id = document.getElementById('scratchId').value.trim();
+      const wrap = document.getElementById('scratchWrap');
+      if (!id) { alert('Введи ID проєкту Scratch'); return; }
+      wrap.innerHTML = '<iframe src="https://scratch.mit.edu/projects/' + encodeURIComponent(id) + '/embed" width="485" height="402" allowtransparency="true" style="border:1px solid #ddd;border-radius:6px"></iframe>';
+      localStorage.setItem('scratchId', id);
+    }
+
+    function removeScratch() {
+      document.getElementById('scratchWrap').innerHTML = '';
+      document.getElementById('scratchId').value = '';
+      localStorage.removeItem('scratchId');
+    }
+
+    // Copy templates
+    function copyText(id) {
+      const txt = document.getElementById(id).textContent;
+      navigator.clipboard.writeText(txt).then(() => {
+        const s = document.getElementById('copyStatus');
+        s.style.display = 'inline';
+        s.textContent = 'Скопійовано';
+        setTimeout(()=> s.style.display='none',1500);
+      }).catch(()=> alert('Копіювання не вдалося. Скопіюй вручну.'));
+    }
+
+    // Ініціалізація сторінки
+    (function init(){
+      renderTasks();
+      const savedName = localStorage.getItem('userName');
+      if (savedName) document.getElementById('userName').value = savedName;
+      const savedScratch = localStorage.getItem('scratchId');
+      if (savedScratch) {
+        document.getElementById('scratchId').value = savedScratch;
+        embedScratch();
+      }
+      updateStatus();
+    })();
+  </script>
+</body>
+</html>
